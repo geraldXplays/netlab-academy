@@ -6,20 +6,23 @@ import { AXES, CARDS, CGE_META, ESSAYS, EXAM, STEPS, TRUE_FALSE, type Axis, type
 import { useSubjects } from '@/store/subjects'
 import { useSettings } from '@/store/settings'
 import { OilPainting, GildedFrame } from '@/components/cge/Art'
+import { AtelierTab, PIGMENT } from '@/components/cge/Atelier'
 import { cn } from '@/lib/cn'
 
 const ICONS: Record<Axis['icon'], LucideIcon> = { mask: Theater, eye: Eye, book: BookOpen, news: Newspaper, cpu: Cpu, scale: Scale }
 const GOLD = 'var(--cyan)'
 const goldSoft = (a: number) => `rgb(var(--cyan-rgb) / ${a})`
+const STEP_COLORS = [PIGMENT.ochre, PIGMENT.lapis, PIGMENT.viridian, PIGMENT.madder, PIGMENT.violet, PIGMENT.vermilion, '#c0703e']
 
-type Tab = 'start' | 'theme' | 'vocab' | 'exam' | 'quiz' | 'essay'
-const TABS: { id: Tab; label: string }[] = [
-  { id: 'start', label: 'Commencer ici' },
-  { id: 'theme', label: 'Le thème' },
-  { id: 'vocab', label: 'Vocabulaire' },
-  { id: 'exam', label: 'L’épreuve' },
-  { id: 'quiz', label: 'Vrai ou faux ?' },
-  { id: 'essay', label: 'S’entraîner à l’essai' },
+type Tab = 'start' | 'atelier' | 'theme' | 'vocab' | 'exam' | 'quiz' | 'essay'
+const TABS: { id: Tab; label: string; color: string }[] = [
+  { id: 'start', label: 'Commencer ici', color: '#d9a945' },
+  { id: 'atelier', label: 'Atelier ✍ correction en direct', color: '#b04a63' },
+  { id: 'theme', label: 'Le thème', color: '#4f7fbf' },
+  { id: 'vocab', label: 'Vocabulaire', color: '#3f7a5a' },
+  { id: 'exam', label: 'L’épreuve', color: '#7a5aa6' },
+  { id: 'quiz', label: 'Vrai ou faux ?', color: '#c8462b' },
+  { id: 'essay', label: 'S’entraîner à l’essai', color: '#c0703e' },
 ]
 const isTab = (t?: string): t is Tab => !!t && TABS.some((x) => x.id === t)
 
@@ -66,9 +69,9 @@ export default function CgePage() {
             <Stat value={best !== undefined ? `${best}/${TRUE_FALSE.length}` : '—'} label="meilleur quiz" />
           </div>
         </div>
-        <GildedFrame label="Paysage au château, le soir — à la manière des maîtres anciens" className="mx-auto w-full max-w-lg">
+        <GildedFrame label="Paysage au château, ciel de fresque — à la manière des maîtres anciens" className="mx-auto w-full max-w-lg">
           <div className="aspect-[4/3]">
-            <OilPainting variant="dusk" seed={3} />
+            <OilPainting variant="fresco" seed={3} />
           </div>
         </GildedFrame>
       </header>
@@ -77,7 +80,14 @@ export default function CgePage() {
       <nav className="sticky top-20 z-20 -mx-4 mt-12 overflow-x-auto bg-bg/95 px-4 py-3 backdrop-blur-xl [scrollbar-width:none] sm:-mx-8 sm:px-8" aria-label="Sections">
         <div className="flex gap-2">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => go(t.id)} aria-pressed={tab === t.id} className={cn('shrink-0 rounded-full border px-4 py-2 transition-colors', tab === t.id ? 'border-transparent bg-cyan font-semibold text-on-accent' : 'border-line text-muted hover:text-text')}>
+            <button
+              key={t.id}
+              onClick={() => go(t.id)}
+              aria-pressed={tab === t.id}
+              className={cn('flex shrink-0 items-center gap-2 rounded-full border px-4 py-2 transition-colors', tab === t.id ? 'border-transparent font-semibold text-[#1b1108]' : 'border-line text-muted hover:text-text')}
+              style={tab === t.id ? { background: t.color, boxShadow: `0 6px 20px -8px ${t.color}` } : undefined}
+            >
+              {tab !== t.id && <span className="size-2 rounded-full" style={{ background: t.color }} />}
               {t.label}
             </button>
           ))}
@@ -86,7 +96,8 @@ export default function CgePage() {
 
       <AnimatePresence mode="wait">
         <motion.section key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="mt-6">
-          {tab === 'start' && <StartTab onNext={() => go('theme')} />}
+          {tab === 'start' && <StartTab onNext={() => go('atelier')} />}
+          {tab === 'atelier' && <AtelierTab />}
           {tab === 'theme' && <ThemeTab />}
           {tab === 'vocab' && <VocabTab />}
           {tab === 'exam' && <ExamTab />}
@@ -142,7 +153,7 @@ function StartTab({ onNext }: { onNext: () => void }) {
             return (
               <li key={s.id}>
                 <button onClick={() => setI(k)} className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors', k === i ? 'bg-cyan-soft text-text' : 'text-muted hover:text-text')}>
-                  <span className={cn('grid size-7 shrink-0 place-items-center rounded-full border text-sm', ok ? 'cge-seal border-transparent' : k === i ? 'border-cyan text-cyan' : 'border-line')}>{ok ? <Check className="size-3.5" /> : k + 1}</span>
+                  <span className={cn('grid size-7 shrink-0 place-items-center rounded-full border text-sm', ok && 'cge-seal border-transparent')} style={ok ? undefined : { borderColor: STEP_COLORS[k % STEP_COLORS.length], color: STEP_COLORS[k % STEP_COLORS.length], background: k === i ? `${STEP_COLORS[k % STEP_COLORS.length]}33` : undefined }}>{ok ? <Check className="size-3.5" /> : k + 1}</span>
                   <span className="leading-tight">{s.title}</span>
                 </button>
               </li>
@@ -158,8 +169,8 @@ function StartTab({ onNext }: { onNext: () => void }) {
             Étape {i + 1} sur {STEPS.length}
           </p>
           <h2 className="mt-2 text-4xl leading-tight font-semibold sm:text-5xl">{step.title}</h2>
-          <p className="mt-4 rounded-2xl border-l-4 py-1 pl-4 text-xl" style={{ borderColor: GOLD }}>
-            <b style={{ color: GOLD }}>En bref : </b>
+          <p className="mt-4 rounded-r-2xl border-l-4 py-2 pr-3 pl-4 text-xl" style={{ borderColor: STEP_COLORS[i % STEP_COLORS.length], background: `${STEP_COLORS[i % STEP_COLORS.length]}1f` }}>
+            <b style={{ color: STEP_COLORS[i % STEP_COLORS.length] === '#4f7fbf' ? '#8fb3e6' : STEP_COLORS[i % STEP_COLORS.length] }}>En bref : </b>
             {step.short}
           </p>
           <ul className="mt-6 grid gap-3 text-lg leading-relaxed">
@@ -201,7 +212,7 @@ function StartTab({ onNext }: { onNext: () => void }) {
             </button>
             {allDone && (
               <button onClick={onNext} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 hover:border-cyan">
-                Bravo ! Découvrir le thème en détail <ArrowRight className="size-4" />
+                Bravo ! Passe à l’atelier pour t’entraîner <ArrowRight className="size-4" />
               </button>
             )}
           </div>

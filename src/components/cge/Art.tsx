@@ -6,12 +6,14 @@ import { cn } from '@/lib/cn'
  * castle, dark trees and a lake, in warm varnished tones. Pure SVG filters
  * (turbulence for clouds, foliage, brush wobble and canvas grain) — no images.
  */
-export function OilPainting({ variant = 'castle', className, seed = 3 }: { variant?: 'castle' | 'dusk' | 'storm'; className?: string; seed?: number }) {
+export function OilPainting({ variant = 'castle', className, seed = 3 }: { variant?: 'castle' | 'dusk' | 'storm' | 'fresco'; className?: string; seed?: number }) {
   const u = useId().replace(/:/g, '')
   const sky =
     variant === 'storm'
       ? ['#2b2a2a', '#5b5247', '#a38d6a', '#d6b98a']
-      : variant === 'dusk'
+      : variant === 'fresco'
+        ? ['#2f5f9a', '#5f8fc6', '#e8bfae', '#f7e1c0']
+        : variant === 'dusk'
         ? ['#3a2418', '#8a4a2a', '#d98d4a', '#f2cf8e']
         : ['#4b4a44', '#8d8a72', '#d7c79c', '#f3e3b8']
   return (

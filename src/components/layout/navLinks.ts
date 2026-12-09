@@ -14,6 +14,7 @@ export const NAV_LINKS = [
 /** Menu of the CGE world (labels are French: it is the language of the subject). */
 export const CGE_LINKS: { to: string; label: string; icon: LucideIcon; end?: boolean }[] = [
   { to: '/cge', label: 'Commencer', icon: Compass, end: true },
+  { to: '/cge/atelier', label: 'Atelier', icon: PenLine },
   { to: '/cge/theme', label: 'Le thème', icon: Landmark },
   { to: '/cge/vocab', label: 'Vocabulaire', icon: Feather },
   { to: '/cge/exam', label: 'L’épreuve', icon: ScrollText },
