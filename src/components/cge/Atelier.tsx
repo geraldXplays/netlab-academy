@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Check, Eye, Lightbulb, PenLine, RotateCcw, Sparkles, Wand2, X } from 'lucide-react'
 import { analyze, REWRITES, WRITE_EXERCISES, type Analysis, type Mark, type MarkKind, type WriteExercise } from '@/content/subjects/cgeCoach'
 import { useSubjects } from '@/store/subjects'
+import { CorpusGuide } from './CorpusGuide'
 import { cn } from '@/lib/cn'
 
 /** Pigments of the old masters, used to colour-code the coach. */
@@ -24,7 +25,7 @@ const MARK_STYLE: Record<MarkKind, { color: string; label: string }> = {
 }
 
 export function AtelierTab() {
-  const [sel, setSel] = useState<string>(WRITE_EXERCISES[0].id)
+  const [sel, setSel] = useState<string>('corpus')
   const ex = WRITE_EXERCISES.find((e) => e.id === sel)
   return (
     <div>
@@ -35,16 +36,17 @@ export function AtelierTab() {
           <p className="mt-1 text-lg">Écris directement dans la feuille. Ton correcteur lit ton texte <b>pendant que tu tapes</b> : il coche ce qui est réussi, souligne en rouge ce qu’il faut améliorer, et te donne des conseils pour mieux l’écrire.</p>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         {WRITE_EXERCISES.map((e) => (
           <ExerciseCard key={e.id} color={e.color} active={sel === e.id} onClick={() => setSel(e.id)} title={e.title} sub={e.mode === 'question' ? 'Partie 1 · questions' : e.mode === 'paragraph' ? 'Partie 2 · essai' : 'Partie 2 · essai'} id={e.id} />
         ))}
+        <ExerciseCard color={PIGMENT.violet} active={sel === 'corpus'} onClick={() => setSel('corpus')} title="Question de corpus guidée" sub="Partie 1 · méthode du cours" id="corpus" />
         <ExerciseCard color={PIGMENT.ochre} active={sel === 'rewrite'} onClick={() => setSel('rewrite')} title="Réécris mieux" sub="Choisis la meilleure version" id="rewrite" />
       </div>
       <div className="mt-6">
         <AnimatePresence mode="wait">
           <motion.div key={sel} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
-            {ex ? <WritingDesk ex={ex} /> : <RewriteGame />}
+            {ex ? <WritingDesk ex={ex} /> : sel === 'corpus' ? <CorpusGuide /> : <RewriteGame />}
           </motion.div>
         </AnimatePresence>
       </div>
