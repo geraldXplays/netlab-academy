@@ -134,6 +134,10 @@ export function GildedFrame({ children, label, className }: { children: ReactNod
 export function CgeBackdrop() {
   return (
     <div aria-hidden className="cge-backdrop pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div
+        className="cge-backdrop-dico"
+        style={{ backgroundImage: `url(${import.meta.env.BASE_URL}cge/dictionnaire.svg)` }}
+      />
       <div className="cge-backdrop-light" />
       <div className="cge-backdrop-grain" />
       <div className="cge-backdrop-vignette" />

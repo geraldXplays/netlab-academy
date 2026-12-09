@@ -6,6 +6,7 @@ import { AXES, CARDS, CGE_META, ESSAYS, EXAM, STEPS, TRUE_FALSE, type Axis, type
 import { useSubjects } from '@/store/subjects'
 import { useSettings } from '@/store/settings'
 import { GalleryHero } from '@/components/cge/GalleryHero'
+import { TabBanner, type Banner } from '@/components/cge/TabBanner'
 import { AtelierTab, PIGMENT } from '@/components/cge/Atelier'
 import { cn } from '@/lib/cn'
 
@@ -24,6 +25,15 @@ const TABS: { id: Tab; label: string; color: string }[] = [
   { id: 'quiz', label: 'Vrai ou faux ?', color: '#c8462b' },
   { id: 'essay', label: 'S’entraîner à l’essai', color: '#c0703e' },
 ]
+const BANNERS: Record<Tab, Banner> = {
+  start: { file: 'fragonard.webp', fallback: 'friedrich.webp', pos: '50% 35%', title: 'Je pars de zéro', quote: 'Que sais-je ?', who: 'Montaigne, devise des Essais' },
+  atelier: { file: 'spitzweg.webp', fallback: 'socrates.webp', pos: '50% 30%', title: 'L’atelier d’écriture', quote: 'Ce que l’on conçoit bien s’énonce clairement, et les mots pour le dire arrivent aisément', who: 'Boileau, L’Art poétique, 1674' },
+  theme: { file: 'raphael.webp', pos: '50% 45%', title: 'Le thème en six axes', quote: 'Le vrai peut quelquefois n’être pas vraisemblable', who: 'Boileau, L’Art poétique, 1674' },
+  vocab: { file: 'spitzweg.webp', fallback: 'holbein.webp', pos: '50% 25%', title: 'Le vocabulaire', quote: 'Je mis un bonnet rouge au vieux dictionnaire', who: 'Victor Hugo, Les Contemplations, 1856' },
+  exam: { file: 'socrates.webp', pos: '50% 40%', title: 'L’épreuve', quote: 'Vingt fois sur le métier remettez votre ouvrage', who: 'Boileau, L’Art poétique, 1674' },
+  quiz: { file: 'caravaggio.webp', pos: '50% 35%', title: 'Vrai ou faux ?', quote: 'La vérité est si obscurcie en ce temps, et le mensonge si établi, qu’à moins que d’aimer la vérité, on ne saurait la connaître', who: 'Pascal, Pensées' },
+  essay: { file: 'friedrich.webp', pos: '50% 40%', title: 'S’entraîner à l’essai', quote: 'Travaillons donc à bien penser : voilà le principe de la morale', who: 'Pascal, Pensées' },
+}
 const isTab = (t?: string): t is Tab => !!t && TABS.some((x) => x.id === t)
 
 export default function CgePage() {
@@ -96,6 +106,7 @@ export default function CgePage() {
 
       <AnimatePresence mode="wait">
         <motion.section key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="mt-6">
+          <TabBanner b={BANNERS[tab]} />
           {tab === 'start' && <StartTab onNext={() => go('atelier')} />}
           {tab === 'atelier' && <AtelierTab />}
           {tab === 'theme' && <ThemeTab />}
@@ -339,9 +350,19 @@ function VocabTab() {
   const toggle = useSubjects((s) => s.toggleKnown)
   const [flipped, setFlipped] = useState<Record<string, boolean>>({})
   const [hideKnown, setHideKnown] = useState(false)
+  const [view, setView] = useState<'cards' | 'dico'>('dico')
   const list = CARDS.filter((c) => !(hideKnown && known[`cge:${c.term}`]))
   return (
     <div>
+      <div className="mb-5 flex w-fit rounded-full border border-line p-1">
+        {(['dico', 'cards'] as const).map((v) => (
+          <button key={v} onClick={() => setView(v)} aria-pressed={view === v} className={cn('rounded-full px-4 py-1.5', view === v ? 'bg-cyan font-semibold text-on-accent' : 'text-muted hover:text-text')}>
+            {v === 'dico' ? '📖 Page de dictionnaire' : '🃏 Cartes à retourner'}
+          </button>
+        ))}
+      </div>
+      {view === 'dico' ? <DicoPage /> : (
+      <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-lg text-muted">Clique sur une carte pour voir la définition. Marque les mots que tu connais.</p>
         <label className="flex items-center gap-2 text-muted">
@@ -379,6 +400,36 @@ function VocabTab() {
           )
         })}
       </div>
+      </div>
+      )}
+    </div>
+  )
+}
+
+function DicoPage() {
+  const sorted = [...CARDS].sort((a, b) => a.term.localeCompare(b.term, 'fr', { sensitivity: 'base' }))
+  const first = sorted[0].term.toUpperCase()
+  const last = sorted[sorted.length - 1].term.toUpperCase()
+  return (
+    <div className="cge-paper cge-pages mx-auto max-w-5xl px-6 py-8 sm:px-12 sm:py-10">
+      <div className="flex items-baseline justify-between border-b border-[#2b1c10]/40 pb-2 text-sm tracking-[0.25em] text-[#5a3a20]">
+        <span>{first} — {last}</span>
+        <span className="italic tracking-normal">Le vrai du faux · petit dictionnaire</span>
+        <span>XLII</span>
+      </div>
+      <h3 className="mt-6 text-center font-display text-4xl font-semibold text-[#3a2412]">Dictionnaire du vrai et du faux</h3>
+      <p className="mx-auto mt-1 mb-8 max-w-xl text-center text-sm italic opacity-70">À l’usage des étudiants de BTS — les mots à connaître et à réemployer dans ses copies</p>
+      <div className="cge-dico text-[1.05rem] leading-relaxed">
+        {sorted.map((c, i) => (
+          <p key={c.term} className={cn('cge-dico-entry', i === 0 && 'cge-dropcap')}>
+            <span className="cge-dico-head">{c.term}</span>
+            <span className="italic opacity-70"> — </span>
+            {c.def}
+            {c.example && <span className="italic opacity-75"> ◊ {c.example}</span>}
+          </p>
+        ))}
+      </div>
+      <p className="mt-6 border-t border-[#2b1c10]/30 pt-2 text-center text-sm tracking-[0.3em] text-[#5a3a20]">— 342 —</p>
     </div>
   )
 }
