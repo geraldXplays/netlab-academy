@@ -3,9 +3,10 @@ import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { PAINTINGS, paintingUrl } from '@/content/subjects/paintings'
 import { useReducedMotionPref } from '@/hooks/useReducedMotion'
+import { LivingPainting } from './LivingPainting'
 import { cn } from '@/lib/cn'
 
-const SLIDE_MS = 9000
+const SLIDE_MS = 12000
 
 /**
  * Animated museum hero: public-domain paintings with a slow Ken Burns zoom,
@@ -51,16 +52,16 @@ export function GalleryHero({ children }: { children: ReactNode }) {
       <motion.div className="absolute -inset-8" style={reduced ? undefined : { x: bgX, y: bgY }}>
         <AnimatePresence initial={false}>
           <motion.div key={p.id} className="absolute inset-0" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 2.2, ease: 'easeInOut' }}>
-            <motion.img
-              src={paintingUrl(p)}
-              alt={`${p.title}, ${p.artist}, ${p.year}`}
-              className="h-full w-full object-cover"
-              style={{ objectPosition: p.focus }}
+            <motion.div
+              role="img"
+              aria-label={`${p.title}, ${p.artist}, ${p.year}`}
+              className="absolute inset-0"
               initial={{ scale: 1.04 }}
-              animate={reduced ? { scale: 1.04 } : { scale: 1.16, x: i % 2 ? -24 : 24 }}
+              animate={reduced ? { scale: 1.04 } : { scale: 1.12, x: i % 2 ? -20 : 20 }}
               transition={{ duration: SLIDE_MS / 1000 + 2.5, ease: 'linear' }}
-              draggable={false}
-            />
+            >
+              <LivingPainting p={p} still={reduced} />
+            </motion.div>
           </motion.div>
         </AnimatePresence>
       </motion.div>
