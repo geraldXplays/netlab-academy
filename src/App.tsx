@@ -15,6 +15,8 @@ import { useAuth } from '@/store/auth'
 const Dashboard = lazy(() => import('@/pages/Dashboard'))
 const DictionaryPage = lazy(() => import('@/pages/DictionaryPage'))
 const ExplorerPage = lazy(() => import('@/pages/ExplorerPage'))
+const SubjectsPage = lazy(() => import('@/pages/SubjectsPage'))
+const CgePage = lazy(() => import('@/pages/CgePage'))
 const DesignSystem = lazy(() => import('@/pages/DesignSystem'))
 const AcademyPage = lazy(() => import('@/pages/AcademyPage'))
 const LessonPage = lazy(() => import('@/pages/LessonPage'))
@@ -62,6 +64,8 @@ const router = createBrowserRouter([
       { path: '/labs/:id', element: p(<LabPage />) },
       { path: '/simulator', element: p(<OpsPage />) },
       { path: '/simulator/:id', element: p(<OpsPage />) },
+      { path: '/subjects', element: s(<SubjectsPage />) },
+      { path: '/subjects/cge', element: s(<CgePage />) },
       { path: '/explorer', element: s(<ExplorerPage />) },
       { path: '/dictionary', element: s(<DictionaryPage />) },
       { path: '/design-system', element: s(<DesignSystem />) },

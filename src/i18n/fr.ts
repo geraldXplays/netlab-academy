@@ -8,6 +8,7 @@ export const fr: Dict = {
     academy: 'Académie',
     labs: 'Labs',
     simulator: 'Simulateur',
+    subjects: 'Matières',
     explorer: 'Explorateur',
     dictionary: 'Dictionnaire',
     assessments: 'Évaluations',
