@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { ArrowRight } from 'lucide-react'
 import { useSettings } from '@/store/settings'
 import { useI18n } from '@/i18n'
-import { OilPainting, GildedFrame } from '@/components/cge/Art'
+import { GildedFrame } from '@/components/cge/Art'
+import { PAINTINGS, paintingUrl } from '@/content/subjects/paintings'
 import { cn } from '@/lib/cn'
 
 /** Compact IT | CGE switch shown in the navbar. */
@@ -96,7 +97,7 @@ export function WorldChooser() {
               <div className="absolute inset-x-8 top-8 bottom-60 hidden sm:block">
                 <GildedFrame className="h-full [&_.cge-frame-inner]:h-full [&_.cge-frame-inner>*]:h-full">
                   <div>
-                    <OilPainting variant="dusk" seed={7} />
+                    <motion.img src={paintingUrl(PAINTINGS[0])} alt={`${PAINTINGS[0].title}, ${PAINTINGS[0].artist}`} className="h-full w-full object-cover" initial={{ scale: 1.05 }} animate={{ scale: 1.18 }} transition={{ duration: 14, ease: 'linear', repeat: Infinity, repeatType: 'reverse' }} />
                   </div>
                 </GildedFrame>
               </div>

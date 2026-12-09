@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Cpu, Eye, Lightbul
 import { AXES, CARDS, CGE_META, ESSAYS, EXAM, STEPS, TRUE_FALSE, type Axis, type Step } from '@/content/subjects/cge'
 import { useSubjects } from '@/store/subjects'
 import { useSettings } from '@/store/settings'
-import { OilPainting, GildedFrame } from '@/components/cge/Art'
+import { GalleryHero } from '@/components/cge/GalleryHero'
 import { AtelierTab, PIGMENT } from '@/components/cge/Atelier'
 import { cn } from '@/lib/cn'
 
@@ -51,33 +51,33 @@ export default function CgePage() {
   const go = (t: Tab) => navigate(t === 'start' ? '/cge' : `/cge/${t}`)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-28 pb-24 sm:px-8 sm:pt-32" lang="fr">
-      {/* hero */}
-      <header className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
-        <div>
-          <p className="hud-label">Culture générale et expression · {CGE_META.session}</p>
-          <h1 className="mt-3 text-[clamp(3rem,7.5vw,6rem)] leading-[0.92] font-semibold tracking-[-0.02em]">
-            Le <em style={{ color: GOLD }}>vrai</em>
-            <br />
-            du <span className="text-muted line-through decoration-[0.05em]">faux</span>
-          </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{CGE_META.pitch}</p>
-          <div className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
-            <Stat value={`${stepsDone}/${STEPS.length}`} label="étapes faites" />
-            <Stat value={`${axesRead}/${AXES.length}`} label="axes lus" />
-            <Stat value={`${cardsKnown}/${CARDS.length}`} label="mots maîtrisés" />
-            <Stat value={best !== undefined ? `${best}/${TRUE_FALSE.length}` : '—'} label="meilleur quiz" />
-          </div>
+    <div lang="fr">
+      <GalleryHero>
+        <p className="hud-label drop-shadow">Culture générale et expression · {CGE_META.session}</p>
+        <h1 className="mt-3 text-[clamp(3.4rem,9vw,7.5rem)] leading-[0.9] font-semibold tracking-[-0.02em] text-[#f6ead2] drop-shadow-[0_4px_24px_rgba(0,0,0,0.8)]">
+          Le <em style={{ color: GOLD }}>vrai</em>
+          <br />
+          du <span className="text-[#f6ead2]/70 line-through decoration-[0.05em]">faux</span>
+        </h1>
+        <p className="mt-6 max-w-xl text-xl leading-relaxed text-[#f0e2c4] drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">{CGE_META.pitch}</p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <button onClick={() => { go('start'); document.getElementById('cge-tabs')?.scrollIntoView({ behavior: 'smooth' }) }} className="btn-primary rounded-full px-6 py-3 text-lg font-semibold">
+            Je pars de zéro →
+          </button>
+          <button onClick={() => { go('atelier'); document.getElementById('cge-tabs')?.scrollIntoView({ behavior: 'smooth' }) }} className="rounded-full border border-[#f4e8cf]/40 bg-black/30 px-6 py-3 text-lg text-[#f4e8cf] backdrop-blur hover:bg-black/50">
+            ✍ Atelier d’écriture
+          </button>
         </div>
-        <GildedFrame label="Paysage au château, ciel de fresque — à la manière des maîtres anciens" className="mx-auto w-full max-w-lg">
-          <div className="aspect-[4/3]">
-            <OilPainting variant="fresco" seed={3} />
-          </div>
-        </GildedFrame>
-      </header>
-
+        <div className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+          <Stat value={`${stepsDone}/${STEPS.length}`} label="étapes faites" />
+          <Stat value={`${axesRead}/${AXES.length}`} label="axes lus" />
+          <Stat value={`${cardsKnown}/${CARDS.length}`} label="mots maîtrisés" />
+          <Stat value={best !== undefined ? `${best}/${TRUE_FALSE.length}` : '—'} label="meilleur quiz" />
+        </div>
+      </GalleryHero>
+    <div className="mx-auto max-w-6xl px-4 pb-24 sm:px-8">
       {/* tabs */}
-      <nav className="sticky top-20 z-20 -mx-4 mt-12 overflow-x-auto bg-bg/95 px-4 py-3 backdrop-blur-xl [scrollbar-width:none] sm:-mx-8 sm:px-8" aria-label="Sections">
+      <nav id="cge-tabs" className="sticky top-20 z-20 -mx-4 mt-4 scroll-mt-24 overflow-x-auto bg-bg/95 px-4 py-3 backdrop-blur-xl [scrollbar-width:none] sm:-mx-8 sm:px-8" aria-label="Sections">
         <div className="flex gap-2">
           {TABS.map((t) => (
             <button
@@ -112,6 +112,7 @@ export default function CgePage() {
           Toutes les matières
         </Link>
       </p>
+    </div>
     </div>
   )
 }
