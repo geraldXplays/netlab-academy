@@ -7,15 +7,26 @@ import { Button } from '@/components/ui/Button'
 import { useI18n } from '@/i18n'
 import { useUI } from '@/store/ui'
 import { cn } from '@/lib/cn'
-import { NAV_LINKS } from './navLinks'
+import { NAV_LINKS, CGE_LINKS } from './navLinks'
+import { useSettings } from '@/store/settings'
+import { WorldSwitch } from './WorldChooser'
 import { LangToggle } from './LangToggle'
 import { SettingsMenu } from './SettingsMenu'
 import { IdentityPickerButton } from './IdentityPicker'
 import { UserMenu } from './UserMenu'
 import { useAuth } from '@/store/auth'
 
+function useLinks() {
+  const { d } = useI18n()
+  const world = useSettings((s) => s.world)
+  if (world === 'cge') return CGE_LINKS.map((l) => ({ ...l }))
+  return NAV_LINKS.map((l) => ({ to: l.to as string, label: d.nav[l.key], icon: l.icon, end: false }))
+}
+
 export function Navbar() {
   const { d } = useI18n()
+  const links = useLinks()
+  const world = useSettings((s) => s.world)
   const { pathname } = useLocation()
   const isLanding = pathname === '/'
   const { scrollY } = useScroll()
@@ -53,17 +64,18 @@ export function Navbar() {
             scrolled || !isLanding ? 'glass-strong shadow-[var(--shadow)]' : 'border border-transparent',
           )}
         >
-          <Link to="/" aria-label="NetLab Academy — home" className="rounded-full">
+          <Link to={world === 'cge' ? '/cge' : '/'} aria-label="NetLab Academy — home" className="rounded-full">
             <Logo />
           </Link>
 
           <ul className="hidden items-center gap-0.5 xl:flex">
-            {NAV_LINKS.map(({ to, key }) => (
+            {links.map(({ to, label, end }) => (
               <li key={to}>
                 <NavLink
                   to={to}
+                  end={end}
                   className={({ isActive }) =>
-                    cn('relative block rounded-full px-3 py-2 text-sm transition-colors duration-300', isActive ? 'text-text' : 'text-muted hover:text-text')
+                    cn('relative block rounded-full px-2.5 py-2 text-sm whitespace-nowrap transition-colors duration-300', isActive ? 'text-text' : 'text-muted hover:text-text')
                   }
                 >
                   {({ isActive }) => (
@@ -75,7 +87,7 @@ export function Navbar() {
                           transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                         />
                       )}
-                      <span className="relative">{d.nav[key]}</span>
+                      <span className="relative">{label}</span>
                     </>
                   )}
                 </NavLink>
@@ -84,15 +96,16 @@ export function Navbar() {
           </ul>
 
           <div className="flex items-center gap-1.5">
+            <WorldSwitch />
             <div className="hidden sm:block">
               <LangToggle />
             </div>
             <div className="hidden items-center sm:flex">
-              <IdentityPickerButton />
+              {world !== 'cge' && <IdentityPickerButton />}
               <SettingsMenu />
             </div>
             {isLanding && !user ? (
-              <div className="hidden md:block">
+              <div className="hidden md:block xl:hidden 2xl:block">
                 <Button to="/dashboard" size="sm" iconRight={<ArrowRight size={15} />}>
                   {d.nav.start}
                 </Button>
@@ -123,7 +136,7 @@ export function Navbar() {
 }
 
 function MobileMenu() {
-  const { d } = useI18n()
+  const links = useLinks()
   const open = useUI((s) => s.mobileMenu)
 
   useEffect(() => {
@@ -148,17 +161,18 @@ function MobileMenu() {
             animate="show"
             variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.25 } } }}
           >
-            {NAV_LINKS.map(({ to, key, icon: Icon }, i) => (
+            {links.map(({ to, label, icon: Icon, end }, i) => (
               <motion.li key={to} variants={{ hidden: { opacity: 0, x: -30 }, show: { opacity: 1, x: 0, transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] } } }}>
                 <NavLink
                   to={to}
+                  end={end}
                   className={({ isActive }) =>
                     cn('flex items-center gap-4 border-b border-line py-4 font-display text-3xl font-medium tracking-tight', isActive ? 'text-cyan' : 'text-text')
                   }
                 >
                   <span className="font-mono text-xs text-dim">0{i + 1}</span>
                   <Icon size={22} className="text-muted" />
-                  {d.nav[key]}
+                  {label}
                 </NavLink>
               </motion.li>
             ))}

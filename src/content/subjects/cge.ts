@@ -297,3 +297,150 @@ export const ESSAYS: EssaySubject[] = [
     refs: ['Montaigne', 'Molière', 'Orwell', 'Arendt'],
   },
 ]
+
+/* ───────────── Parcours débutant : « Je pars de zéro » ───────────── */
+
+export type Step = {
+  id: string
+  title: string
+  short: string
+  explain: string[]
+  example?: { label: string; text: string }
+  remember: string
+  check?: { q: string; options: string[]; answer: number; why: string }
+}
+
+export const STEPS: Step[] = [
+  {
+    id: 'cest-quoi',
+    title: 'La CGE, c’est quoi ?',
+    short: 'Une matière pour apprendre à comprendre des documents et à donner son avis de façon organisée.',
+    explain: [
+      'CGE veut dire « Culture générale et expression ». Ce n’est pas un cours de littérature compliqué : on t’apprend à lire, réfléchir et écrire clairement.',
+      'Chaque année, il y a UN thème. Cette année : « Le vrai du faux ». Tous les documents et tous les sujets parlent de ce thème.',
+      'Le jour de l’examen : 3 heures, sur 20 points. D’abord des questions sur des documents (10 pts), puis un essai où tu donnes ton avis (10 pts).',
+    ],
+    remember: 'Un thème par an · 3 h · 2 parties de 10 points : questions + essai.',
+    check: { q: 'Combien de parties comporte l’épreuve écrite ?', options: ['1 seule : une dissertation', '2 : des questions sur des documents, puis un essai', '3 : synthèse, questions et oral'], answer: 1, why: 'Depuis 2025 : questions sur le corpus (10 pts) puis essai (10 pts).' },
+  },
+  {
+    id: 'theme-simple',
+    title: 'Le thème « Le vrai du faux » en 5 idées',
+    short: 'Comment distinguer ce qui est vrai de ce qui est faux — et pourquoi ce n’est pas toujours simple.',
+    explain: [
+      '1. Mentir, c’est dire quelque chose de faux EXPRÈS. Se tromper, ce n’est pas mentir.',
+      '2. Nos yeux peuvent nous tromper : illusions, apparences, photos truquées.',
+      '3. La fiction (romans, films) est « fausse »… mais peut dire des choses vraies sur la vie.',
+      '4. Les fausses informations (infox, « fake news ») circulent vite, surtout sur les réseaux sociaux.',
+      '5. Avec l’intelligence artificielle, on peut fabriquer des faux très crédibles (deepfakes). Il faut vérifier les sources.',
+    ],
+    example: { label: 'Un exemple de ta vie', text: 'Tu vois une vidéo d’une star qui dit quelque chose de choquant. Avant d’y croire : qui l’a publiée ? Est-ce qu’un média sérieux en parle ? Ça peut être un deepfake. C’est exactement le thème !' },
+    remember: 'Mensonge ≠ erreur · apparences · fiction · infox · deepfakes.',
+    check: { q: 'Quelqu’un donne une mauvaise date d’anniversaire parce qu’il s’est trompé. Est-ce un mensonge ?', options: ['Oui, c’est faux donc c’est un mensonge', 'Non, c’est une erreur : il n’a pas voulu tromper'], answer: 1, why: 'Le mensonge suppose l’intention de tromper. Sans intention, c’est une erreur.' },
+  },
+  {
+    id: 'lire-doc',
+    title: 'Lire un document sans paniquer',
+    short: 'Pour chaque document, réponds à 5 petites questions.',
+    explain: [
+      'QUI ? L’auteur (écrivain, journaliste, peintre…).',
+      'QUAND ? La date : elle aide à comprendre le contexte.',
+      'QUOI ? Le type de document : roman, article, poème, image, dessin de presse, graphique…',
+      'DE QUOI ÇA PARLE ? L’idée principale, en une phrase avec tes mots.',
+      'LIEN AVEC LE THÈME ? Qu’est-ce que ce document dit sur le vrai et le faux ?',
+    ],
+    example: { label: 'Exemple avec un tableau', text: 'QUI : René Magritte. QUAND : 1929. QUOI : un tableau. IDÉE : on voit une pipe avec écrit « Ceci n’est pas une pipe ». LIEN : une image n’est pas la réalité, elle peut nous tromper.' },
+    remember: 'Qui · Quand · Quoi · Idée principale · Lien avec le thème.',
+  },
+  {
+    id: 'repondre',
+    title: 'Répondre à une question sur le corpus',
+    short: 'Une bonne réponse = une idée + une preuve tirée du document + une explication.',
+    explain: [
+      'Commence par répondre directement à la question, en une phrase.',
+      'Donne une PREUVE : une courte citation entre guillemets, ou une description précise de l’image.',
+      'EXPLIQUE ta preuve : « Cela montre que… ».',
+      'N’écris pas « je pense que » ici : dans la partie 1, on analyse les documents, on ne donne pas son avis.',
+    ],
+    example: { label: 'Question : selon le document 1, pourquoi le mensonge est-il dangereux ?', text: 'Selon Montaigne, le mensonge est dangereux car il détruit la confiance entre les hommes. Il écrit : « Nous ne sommes hommes, et ne nous tenons les uns aux autres que par la parole. » Cela montre que, sans parole vraie, la vie en société devient impossible.' },
+    remember: 'Réponse directe → preuve (citation) → explication.',
+    check: { q: 'Que faut-il mettre entre guillemets ?', options: ['Ton opinion personnelle', 'Les mots exacts tirés du document', 'Le titre de ta copie'], answer: 1, why: 'Les guillemets servent à citer exactement le document : c’est ta preuve.' },
+  },
+  {
+    id: 'comparer',
+    title: 'Comparer deux documents',
+    short: 'On cherche ce qui est PAREIL et ce qui est DIFFÉRENT.',
+    explain: [
+      'Points communs : « Les deux documents montrent que… », « De même… », « Comme… ».',
+      'Différences : « En revanche… », « Alors que le document 1…, le document 2… », « À l’inverse… ».',
+      'Compare des choses précises : l’idée, le ton (sérieux, humoristique), le type de document, l’époque.',
+    ],
+    example: { label: 'Exemple', text: 'Les deux documents parlent d’images qui trompent. Alors que Magritte (1929) montre avec humour qu’une image n’est pas la réalité, l’article sur les deepfakes montre que ce danger est devenu très sérieux avec l’intelligence artificielle.' },
+    remember: 'De même / Comme (pareil) · Alors que / En revanche (différent).',
+  },
+  {
+    id: 'sujet',
+    title: 'Comprendre un sujet d’essai',
+    short: 'Avant d’écrire, souligne les mots importants et reformule la question avec tes mots.',
+    explain: [
+      'Souligne chaque mot-clé et définis-le simplement.',
+      'Repère les petits mots qui changent tout : « toujours », « encore », « seulement », « faut-il »…',
+      'Reformule le sujet sous forme d’une vraie question : c’est ta problématique.',
+    ],
+    example: { label: 'Sujet : « Faut-il toujours dire la vérité ? »', text: 'Mots-clés : « faut-il » (est-ce obligatoire ?), « toujours » (dans TOUTES les situations ?), « la vérité » (ce qui est vrai). Problématique : la vérité est-elle obligatoire dans toutes les situations, ou peut-on parfois mentir pour une bonne raison ?' },
+    remember: 'Mots-clés → définitions → petit mot piège → problématique.',
+    check: { q: 'Dans « Faut-il TOUJOURS dire la vérité ? », quel mot est le plus important ?', options: ['« Faut-il »', '« toujours »', '« dire »'], answer: 1, why: '« Toujours » ouvre le débat : il y a peut-être des exceptions. C’est là que se trouve le problème.' },
+  },
+  {
+    id: 'plan',
+    title: 'Faire un plan simple',
+    short: 'Le plan le plus facile : OUI… / MAIS… / EN FAIT…',
+    explain: [
+      'Partie I (OUI) : les arguments qui vont dans le sens du sujet.',
+      'Partie II (MAIS) : les arguments contre, les limites.',
+      'Partie III (EN FAIT) — facultative : une solution nuancée, ton avis réfléchi.',
+      '2 ou 3 arguments par partie suffisent. Chaque argument a un exemple.',
+    ],
+    example: { label: 'Plan pour « Faut-il toujours dire la vérité ? »', text: 'I. OUI : la vérité crée la confiance (Montaigne) ; mentir est une faute (Kant).\nII. MAIS : on ment parfois pour protéger quelqu’un ; la politesse demande de petits mensonges.\nIII. EN FAIT : il faut dire la vérité, mais avec tact, au bon moment.' },
+    remember: 'I. Oui · II. Mais · III. En fait (nuance).',
+  },
+  {
+    id: 'paragraphe',
+    title: 'Écrire un paragraphe qui rapporte des points',
+    short: 'Chaque paragraphe = A-E-I : Argument, Explication, Illustration.',
+    explain: [
+      'A — Argument : ton idée en une phrase claire.',
+      'E — Explication : pourquoi c’est vrai (2-3 phrases).',
+      'I — Illustration : un exemple PRÉCIS avec un nom, un titre, une date.',
+      'Termine par une petite phrase qui relie au sujet.',
+    ],
+    example: { label: 'Paragraphe modèle', text: '(A) Tout d’abord, dire la vérité est nécessaire pour vivre ensemble. (E) En effet, si chacun mentait, plus personne ne pourrait faire confiance aux autres, et aucune relation ne serait possible. (I) C’est ce que montre Montaigne dans ses Essais (1580) : pour lui, « nous ne nous tenons les uns aux autres que par la parole ». Ainsi, la vérité est la base de la société.' },
+    remember: 'Argument → Explication → Illustration (nom + titre + date).',
+    check: { q: 'Quel exemple est le meilleur dans un essai ?', options: ['« Comme on le voit souvent dans la vie »', '« Dans 1984 de George Orwell (1949), le ministère de la Vérité réécrit le passé »', '« Tout le monde sait que c’est vrai »'], answer: 1, why: 'Un bon exemple est précis : un auteur, un titre, une date, un fait.' },
+  },
+  {
+    id: 'intro-conclu',
+    title: 'Introduction et conclusion : les modèles à remplir',
+    short: 'Il suffit de suivre ces modèles, étape par étape.',
+    explain: [
+      'INTRODUCTION — 1. Accroche (un fait, une citation, une actualité). 2. Présenter le sujet. 3. Poser la problématique. 4. Annoncer le plan : « Nous verrons d’abord que… puis que… ».',
+      'CONCLUSION — 1. Répondre clairement à la problématique (bilan). 2. Une ouverture : une question plus large ou une actualité.',
+    ],
+    example: { label: 'Introduction modèle', text: 'En 2023, une image du pape en doudoune blanche, fabriquée par une intelligence artificielle, a trompé des millions de personnes. Cet exemple montre qu’il est de plus en plus difficile de distinguer le vrai du faux. Faut-il alors toujours dire la vérité, ou le mensonge peut-il parfois être justifié ? Nous verrons d’abord que la vérité est nécessaire à la vie en société, puis que certains mensonges semblent pourtant légitimes.' },
+    remember: 'Intro : accroche → sujet → problématique → plan. Conclusion : bilan → ouverture.',
+  },
+  {
+    id: 'outils',
+    title: 'Ta boîte à outils',
+    short: 'Des mots et des phrases toutes prêtes à réutiliser.',
+    explain: [
+      'Pour commencer : Tout d’abord · Premièrement · D’abord.',
+      'Pour ajouter : De plus · En outre · Par ailleurs.',
+      'Pour opposer : Cependant · Pourtant · En revanche · Toutefois.',
+      'Pour expliquer : En effet · Car · C’est pourquoi.',
+      'Pour donner un exemple : Par exemple · C’est le cas de · Comme le montre…',
+      'Pour conclure : Ainsi · Finalement · En conclusion · Pour conclure.',
+    ],
+    remember: 'Un connecteur au début de chaque paragraphe = une copie claire et organisée.',
+  },
+]

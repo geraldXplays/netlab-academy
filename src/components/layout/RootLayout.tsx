@@ -11,6 +11,11 @@ import { AchievementCelebration } from './AchievementCelebration'
 import { useLenis } from '@/providers/SmoothScroll'
 import { ScrollTrigger } from '@/lib/gsap'
 import { useReducedMotionPref } from '@/hooks/useReducedMotion'
+import { useEffect } from 'react'
+import { useSettings } from '@/store/settings'
+import { applyWorld } from '@/themes/world'
+import { CgeBackdrop } from '@/components/cge/Art'
+import { WorldChooser } from './WorldChooser'
 
 /**
  * App frame: navbar, animated route transitions, toasts.
@@ -21,6 +26,11 @@ export function RootLayout() {
   const outlet = useOutlet()
   const lenis = useLenis()
   const reduced = useReducedMotionPref()
+  const world = useSettings((s) => s.world)
+  const identity = useSettings((s) => s.identity)
+  const theme = useSettings((s) => s.theme)
+  useEffect(() => applyWorld(world, identity, theme), [world, identity, theme])
+  const cge = world === 'cge'
   const onExitComplete = () => {
     if (lenis) lenis.scrollTo(0, { immediate: true, force: true })
     else window.scrollTo(0, 0)
@@ -29,7 +39,7 @@ export function RootLayout() {
 
   return (
     <>
-      <Backdrop />
+      {cge ? <CgeBackdrop /> : <Backdrop />}
       <ScrollProgress />
       <Preloader />
       <Navbar />
@@ -43,13 +53,14 @@ export function RootLayout() {
           exit={{ opacity: 0, transition: { duration: 0.3 } }}
           className="relative"
         >
-          {!reduced && <RouteSweep />}
+          {!reduced && !cge && <RouteSweep />}
           {outlet}
         </motion.main>
       </AnimatePresence>
       {/* Lab workspaces are full-screen apps: no footer under the simulator. */}
       {!/^\/(labs|simulator)\/.+/.test(location.pathname) && <Footer />}
       <Toaster />
+      <WorldChooser />
       <CursorFX />
       <AchievementCelebration />
     </>

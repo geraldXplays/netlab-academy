@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useLayoutEffect } from 'react'
 import { applyIdentity } from '@/themes/apply'
-import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { createBrowserRouter, Navigate, RouterProvider } from 'react-router-dom'
 import { RootLayout } from '@/components/layout/RootLayout'
 import { SmoothScroll } from '@/providers/SmoothScroll'
 import { useSettings } from '@/store/settings'
@@ -65,7 +65,9 @@ const router = createBrowserRouter([
       { path: '/simulator', element: p(<OpsPage />) },
       { path: '/simulator/:id', element: p(<OpsPage />) },
       { path: '/subjects', element: s(<SubjectsPage />) },
-      { path: '/subjects/cge', element: s(<CgePage />) },
+      { path: '/subjects/cge', element: <Navigate to="/cge" replace /> },
+      { path: '/cge', element: s(<CgePage />) },
+      { path: '/cge/:tab', element: s(<CgePage />) },
       { path: '/explorer', element: s(<ExplorerPage />) },
       { path: '/dictionary', element: s(<DictionaryPage />) },
       { path: '/design-system', element: s(<DesignSystem />) },

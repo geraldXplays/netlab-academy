@@ -20,7 +20,7 @@ export const SUBJECTS: SubjectInfo[] = [
     title: { en: 'General culture & expression', fr: 'Culture générale et expression' },
     blurb: { en: '2027 theme “Le vrai du faux”: the 6 axes, vocabulary, exam method, true-or-false quiz and essay plans.', fr: 'Thème 2027 « Le vrai du faux » : les 6 axes, le vocabulaire, la méthode de l’épreuve, un quiz vrai ou faux et des plans d’essai.' },
     color: '#f472b6',
-    to: '/subjects/cge',
+    to: '/cge',
     status: 'ready',
   },
   {

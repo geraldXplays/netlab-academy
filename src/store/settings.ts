@@ -7,12 +7,16 @@ import { applyIdentity } from '@/themes/apply'
 
 export type Theme = 'dark' | 'light'
 export type MotionPref = 'system' | 'full' | 'reduced'
+/** Which learning world the site shows: IT (networking) or CGE (culture générale). null = not chosen yet. */
+export type World = 'it' | 'cge' | null
 
 interface SettingsState {
   theme: Theme
   lang: Lang
   motion: MotionPref
   identity: IdentityId
+  world: World
+  setWorld: (w: Exclude<World, null>) => void
   /** Switch identity, keeping the current light/dark mode. */
   setIdentity: (id: IdentityId) => void
   setTheme: (t: Theme) => void
@@ -31,6 +35,8 @@ export const useSettings = create<SettingsState>()(
       lang: initialLang(),
       motion: 'system',
       identity: 'netlab',
+      world: null,
+      setWorld: (world) => set({ world }),
       setIdentity: (identity) => {
         // Keep the learner's own dark/light choice across identities.
         applyIdentity(identity, get().theme)
@@ -47,7 +53,7 @@ export const useSettings = create<SettingsState>()(
     {
       name: STORAGE_KEYS.settings,
       storage: createJSONStorage(() => localAdapter),
-      partialize: ({ theme, lang, motion, identity }) => ({ theme, lang, motion, identity }),
+      partialize: ({ theme, lang, motion, identity, world }) => ({ theme, lang, motion, identity, world }),
     },
   ),
 )

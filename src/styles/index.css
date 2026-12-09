@@ -13,6 +13,7 @@
 @import '@fontsource-variable/exo-2';
 @import 'tailwindcss';
 @import './identities.css';
+@import './cge.css';
 
 /* ------------------------------------------------------------------
    NetLab design tokens

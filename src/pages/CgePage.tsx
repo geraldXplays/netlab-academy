@@ -1,62 +1,83 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowLeft, BookOpen, Check, ChevronDown, Cpu, Eye, Lightbulb, Newspaper, PenLine, Quote, RotateCcw, Scale, Theater, X, type LucideIcon } from 'lucide-react'
-import { AXES, CARDS, CGE_META, ESSAYS, EXAM, TRUE_FALSE, type Axis } from '@/content/subjects/cge'
+import { ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Cpu, Eye, Lightbulb, Newspaper, PenLine, Quote, RotateCcw, Scale, Theater, X, type LucideIcon } from 'lucide-react'
+import { AXES, CARDS, CGE_META, ESSAYS, EXAM, STEPS, TRUE_FALSE, type Axis, type Step } from '@/content/subjects/cge'
 import { useSubjects } from '@/store/subjects'
+import { useSettings } from '@/store/settings'
+import { OilPainting, GildedFrame } from '@/components/cge/Art'
 import { cn } from '@/lib/cn'
 
 const ICONS: Record<Axis['icon'], LucideIcon> = { mask: Theater, eye: Eye, book: BookOpen, news: Newspaper, cpu: Cpu, scale: Scale }
-const PINK = '#f472b6'
-type Tab = 'theme' | 'vocab' | 'exam' | 'quiz' | 'essay'
+const GOLD = 'var(--cyan)'
+const goldSoft = (a: number) => `rgb(var(--cyan-rgb) / ${a})`
+
+type Tab = 'start' | 'theme' | 'vocab' | 'exam' | 'quiz' | 'essay'
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'start', label: 'Commencer ici' },
   { id: 'theme', label: 'Le thème' },
   { id: 'vocab', label: 'Vocabulaire' },
   { id: 'exam', label: 'L’épreuve' },
   { id: 'quiz', label: 'Vrai ou faux ?' },
   { id: 'essay', label: 'S’entraîner à l’essai' },
 ]
+const isTab = (t?: string): t is Tab => !!t && TABS.some((x) => x.id === t)
 
 export default function CgePage() {
-  const [tab, setTab] = useState<Tab>('theme')
+  const params = useParams()
+  const tab: Tab = isTab(params.tab) ? params.tab : 'start'
+  const navigate = useNavigate()
+  const setWorld = useSettings((s) => s.setWorld)
   const read = useSubjects((s) => s.read)
   const known = useSubjects((s) => s.known)
   const best = useSubjects((s) => s.bestQuiz.cge)
+
+  // Opening a CGE page puts the whole site in the CGE world.
+  useEffect(() => {
+    if (useSettings.getState().world !== 'cge') setWorld('cge')
+    // only when the page is opened: the IT switch must still work from here
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   useEffect(() => {
     document.title = 'CGE — Le vrai du faux · NetLab Academy'
   }, [])
+
+  const stepsDone = STEPS.filter((s) => read[`cge:step:${s.id}`]).length
   const axesRead = AXES.filter((a) => read[`cge:${a.id}`]).length
   const cardsKnown = CARDS.filter((c) => known[`cge:${c.term}`]).length
+  const go = (t: Tab) => navigate(t === 'start' ? '/cge' : `/cge/${t}`)
 
   return (
     <div className="mx-auto max-w-6xl px-4 pt-28 pb-24 sm:px-8 sm:pt-32" lang="fr">
-      <Link to="/subjects" className="inline-flex items-center gap-2 text-sm text-muted hover:text-text">
-        <ArrowLeft className="size-4" /> Matières
-      </Link>
-
       {/* hero */}
-      <header className="relative mt-6 overflow-hidden rounded-[2rem] border border-line p-8 sm:p-12" style={{ background: 'radial-gradient(120% 140% at 100% 0%, rgba(244,114,182,0.16), transparent 55%), var(--surface)' }}>
-        <TrueFalseMark />
-        <p className="hud-label" style={{ color: PINK }}>
-          BTS · Culture générale et expression · {CGE_META.session}
-        </p>
-        <h1 className="mt-4 max-w-3xl font-display text-[clamp(2.6rem,7vw,5.2rem)] leading-[0.95] font-semibold tracking-[-0.045em]">
-          Le <span style={{ color: PINK }}>vrai</span> du <span className="text-muted line-through decoration-[0.06em]">faux</span>
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{CGE_META.pitch}</p>
-        <p className="mt-4 text-xs text-dim">{CGE_META.source}</p>
-        <div className="mt-8 grid max-w-xl grid-cols-3 gap-3">
-          <Stat value={`${axesRead}/${AXES.length}`} label="axes lus" />
-          <Stat value={`${cardsKnown}/${CARDS.length}`} label="mots maîtrisés" />
-          <Stat value={best !== undefined ? `${best}/${TRUE_FALSE.length}` : '—'} label="meilleur quiz" />
+      <header className="grid items-center gap-10 lg:grid-cols-[1.15fr_1fr]">
+        <div>
+          <p className="hud-label">Culture générale et expression · {CGE_META.session}</p>
+          <h1 className="mt-3 text-[clamp(3rem,7.5vw,6rem)] leading-[0.92] font-semibold tracking-[-0.02em]">
+            Le <em style={{ color: GOLD }}>vrai</em>
+            <br />
+            du <span className="text-muted line-through decoration-[0.05em]">faux</span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted">{CGE_META.pitch}</p>
+          <div className="mt-8 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+            <Stat value={`${stepsDone}/${STEPS.length}`} label="étapes faites" />
+            <Stat value={`${axesRead}/${AXES.length}`} label="axes lus" />
+            <Stat value={`${cardsKnown}/${CARDS.length}`} label="mots maîtrisés" />
+            <Stat value={best !== undefined ? `${best}/${TRUE_FALSE.length}` : '—'} label="meilleur quiz" />
+          </div>
         </div>
+        <GildedFrame label="Paysage au château, le soir — à la manière des maîtres anciens" className="mx-auto w-full max-w-lg">
+          <div className="aspect-[4/3]">
+            <OilPainting variant="dusk" seed={3} />
+          </div>
+        </GildedFrame>
       </header>
 
       {/* tabs */}
-      <nav className="sticky top-20 z-20 -mx-4 mt-8 overflow-x-auto bg-bg/80 px-4 py-3 backdrop-blur-xl [scrollbar-width:none] sm:-mx-8 sm:px-8" aria-label="Sections">
+      <nav className="sticky top-20 z-20 -mx-4 mt-12 overflow-x-auto bg-bg/95 px-4 py-3 backdrop-blur-xl [scrollbar-width:none] sm:-mx-8 sm:px-8" aria-label="Sections">
         <div className="flex gap-2">
           {TABS.map((t) => (
-            <button key={t.id} onClick={() => setTab(t.id)} aria-pressed={tab === t.id} className={cn('shrink-0 rounded-full border px-4 py-2 text-sm transition-colors', tab === t.id ? 'border-transparent font-semibold text-black' : 'border-line text-muted hover:text-text')} style={tab === t.id ? { background: PINK } : undefined}>
+            <button key={t.id} onClick={() => go(t.id)} aria-pressed={tab === t.id} className={cn('shrink-0 rounded-full border px-4 py-2 transition-colors', tab === t.id ? 'border-transparent bg-cyan font-semibold text-on-accent' : 'border-line text-muted hover:text-text')}>
               {t.label}
             </button>
           ))}
@@ -65,6 +86,7 @@ export default function CgePage() {
 
       <AnimatePresence mode="wait">
         <motion.section key={tab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="mt-6">
+          {tab === 'start' && <StartTab onNext={() => go('theme')} />}
           {tab === 'theme' && <ThemeTab />}
           {tab === 'vocab' && <VocabTab />}
           {tab === 'exam' && <ExamTab />}
@@ -72,27 +94,146 @@ export default function CgePage() {
           {tab === 'essay' && <EssayTab />}
         </motion.section>
       </AnimatePresence>
+
+      <p className="mt-16 text-center text-sm text-dim">
+        Sources : thème officiel « Le vrai du faux » ({CGE_META.source}). Les références proposées sont des œuvres utiles, pas la bibliographie officielle : suis en priorité les documents de ton professeur.{' '}
+        <Link to="/subjects" className="underline hover:text-text">
+          Toutes les matières
+        </Link>
+      </p>
     </div>
   )
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <div className="rounded-2xl border border-line bg-bg/40 px-4 py-3">
-      <p className="font-display text-2xl font-semibold">{value}</p>
-      <p className="text-xs text-dim">{label}</p>
+    <div className="glass rounded-2xl px-4 py-3">
+      <p className="font-display text-3xl leading-none font-semibold">{value}</p>
+      <p className="mt-1 text-sm text-dim">{label}</p>
     </div>
   )
 }
 
-/** Decorative split badge: VRAI / FAUX. */
-function TrueFalseMark() {
+/* ─────────────── Commencer ici (parcours débutant) ─────────────── */
+
+function StartTab({ onNext }: { onNext: () => void }) {
+  const read = useSubjects((s) => s.read)
+  const markRead = useSubjects((s) => s.markRead)
+  const firstTodo = Math.max(0, STEPS.findIndex((s) => !read[`cge:step:${s.id}`]))
+  const [i, setI] = useState(firstTodo === -1 ? 0 : firstTodo)
+  const done = STEPS.filter((s) => read[`cge:step:${s.id}`]).length
+  const step = STEPS[i]
+  const allDone = done === STEPS.length
+
   return (
-    <div aria-hidden className="pointer-events-none absolute top-12 right-12 hidden rotate-[8deg] select-none lg:block">
-      <div className="flex overflow-hidden rounded-2xl border border-line font-display text-3xl font-bold tracking-tight shadow-2xl">
-        <span className="bg-emerald-400/90 px-5 py-3 text-black">VRAI</span>
-        <span className="bg-rose-500/90 px-5 py-3 text-black line-through decoration-2">FAUX</span>
+    <div className="grid gap-6 lg:grid-cols-[17rem_1fr]">
+      {/* step list */}
+      <aside className="glass h-fit rounded-3xl p-4 lg:sticky lg:top-40">
+        <p className="hud-label px-2">Je pars de zéro</p>
+        <div className="mx-2 mt-2 h-1.5 overflow-hidden rounded-full bg-line">
+          <div className="h-full rounded-full bg-cyan transition-all" style={{ width: `${(done / STEPS.length) * 100}%` }} />
+        </div>
+        <p className="mx-2 mt-1 text-sm text-dim">
+          {done} / {STEPS.length} étapes
+        </p>
+        <ol className="mt-3 grid gap-1">
+          {STEPS.map((s, k) => {
+            const ok = !!read[`cge:step:${s.id}`]
+            return (
+              <li key={s.id}>
+                <button onClick={() => setI(k)} className={cn('flex w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-colors', k === i ? 'bg-cyan-soft text-text' : 'text-muted hover:text-text')}>
+                  <span className={cn('grid size-7 shrink-0 place-items-center rounded-full border text-sm', ok ? 'cge-seal border-transparent' : k === i ? 'border-cyan text-cyan' : 'border-line')}>{ok ? <Check className="size-3.5" /> : k + 1}</span>
+                  <span className="leading-tight">{s.title}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </aside>
+
+      {/* step content */}
+      <AnimatePresence mode="wait">
+        <motion.article key={step.id} initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} transition={{ duration: 0.22 }} className="glass rounded-3xl p-6 sm:p-10">
+          <p className="hud-label">
+            Étape {i + 1} sur {STEPS.length}
+          </p>
+          <h2 className="mt-2 text-4xl leading-tight font-semibold sm:text-5xl">{step.title}</h2>
+          <p className="mt-4 rounded-2xl border-l-4 py-1 pl-4 text-xl" style={{ borderColor: GOLD }}>
+            <b style={{ color: GOLD }}>En bref : </b>
+            {step.short}
+          </p>
+          <ul className="mt-6 grid gap-3 text-lg leading-relaxed">
+            {step.explain.map((e) => (
+              <li key={e} className="flex gap-3">
+                <span className="mt-2.5 size-2 shrink-0 rotate-45" style={{ background: GOLD }} />
+                <span>{e}</span>
+              </li>
+            ))}
+          </ul>
+          {step.example && (
+            <div className="cge-paper mt-8 p-6 sm:p-7">
+              <p className="cge-paper-label text-lg">✒ {step.example.label}</p>
+              <p className="mt-2 text-lg leading-relaxed whitespace-pre-line">{step.example.text}</p>
+            </div>
+          )}
+          <div className="mt-6 flex items-start gap-3 rounded-2xl p-4" style={{ background: goldSoft(0.1), border: `1px solid ${goldSoft(0.35)}` }}>
+            <Lightbulb className="mt-0.5 size-5 shrink-0" style={{ color: GOLD }} />
+            <p>
+              <b>À retenir : </b>
+              {step.remember}
+            </p>
+          </div>
+          {step.check && <MiniCheck key={step.id} check={step.check} />}
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            {i > 0 && (
+              <button onClick={() => setI(i - 1)} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-muted hover:text-text">
+                <ArrowLeft className="size-4" /> Précédente
+              </button>
+            )}
+            <button
+              onClick={() => {
+                markRead(`cge:step:${step.id}`)
+                if (i + 1 < STEPS.length) setI(i + 1)
+              }}
+              className="btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold"
+            >
+              <Check className="size-4" /> J’ai compris{i + 1 < STEPS.length ? ' — étape suivante' : ''}
+            </button>
+            {allDone && (
+              <button onClick={onNext} className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 hover:border-cyan">
+                Bravo ! Découvrir le thème en détail <ArrowRight className="size-4" />
+              </button>
+            )}
+          </div>
+        </motion.article>
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function MiniCheck({ check }: { check: NonNullable<Step['check']> }) {
+  const [pick, setPick] = useState<number | null>(null)
+  return (
+    <div className="mt-8 rounded-2xl border border-line p-5">
+      <p className="hud-label">Petite vérification</p>
+      <p className="mt-2 text-lg font-semibold">{check.q}</p>
+      <div className="mt-3 grid gap-2">
+        {check.options.map((o, k) => {
+          const right = pick !== null && k === check.answer
+          const wrong = pick === k && k !== check.answer
+          return (
+            <button key={o} disabled={pick !== null} onClick={() => setPick(k)} className={cn('rounded-xl border px-4 py-3 text-left transition-colors', right && 'border-success bg-success/15', wrong && 'border-danger bg-danger/15', pick === null && 'border-line hover:border-cyan', pick !== null && !right && !wrong && 'border-line opacity-60')}>
+              {o}
+            </button>
+          )
+        })}
       </div>
+      {pick !== null && (
+        <p className={cn('mt-3', pick === check.answer ? 'text-success' : 'text-danger')}>
+          {pick === check.answer ? '✓ Exact ! ' : '✗ Pas tout à fait. '}
+          <span className="text-text">{check.why}</span>
+        </p>
+      )}
     </div>
   )
 }
@@ -108,23 +249,19 @@ function ThemeTab() {
   }, [open, markRead])
   return (
     <div className="grid gap-3">
-      <p className="text-muted">Six grands axes pour comprendre le thème. Ouvre chaque axe : il est marqué comme lu, et tu peux réutiliser les références dans ton essai.</p>
+      <p className="text-lg text-muted">Six grands axes pour comprendre le thème. Ouvre chaque axe : il est marqué comme lu, et tu peux réutiliser les références dans ton essai.</p>
       {AXES.map((a, i) => {
         const Icon = ICONS[a.icon]
         const isOpen = open === a.id
         return (
           <article key={a.id} className={cn('glass overflow-hidden rounded-3xl transition-colors', isOpen && 'border-line-strong')}>
-            <button
-              className="flex w-full items-center gap-4 p-5 text-left"
-              aria-expanded={isOpen}
-              onClick={() => setOpen(isOpen ? null : a.id)}
-            >
-              <span className="grid size-11 shrink-0 place-items-center rounded-2xl" style={{ background: `${PINK}1f`, color: PINK }}>
+            <button className="flex w-full items-center gap-4 p-5 text-left" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : a.id)}>
+              <span className="grid size-12 shrink-0 place-items-center rounded-full" style={{ background: goldSoft(0.14), color: GOLD, border: `1px solid ${goldSoft(0.4)}` }}>
                 <Icon className="size-5" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="font-mono text-xs text-dim">Axe {i + 1}</span>
-                <span className="block font-display text-xl font-semibold tracking-tight">{a.title}</span>
+                <span className="text-sm text-dim italic">Axe {['I', 'II', 'III', 'IV', 'V', 'VI'][i]}</span>
+                <span className="block font-display text-2xl font-semibold">{a.title}</span>
               </span>
               {read[`cge:${a.id}`] && <Check className="size-4 text-success" aria-label="lu" />}
               <ChevronDown className={cn('size-5 text-dim transition-transform', isOpen && 'rotate-180')} />
@@ -134,26 +271,26 @@ function ThemeTab() {
                 <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}>
                   <div className="grid gap-6 border-t border-line p-5 sm:p-6 lg:grid-cols-[1.1fr_1fr]">
                     <div>
-                      <p className="leading-relaxed">{a.summary}</p>
+                      <p className="text-lg leading-relaxed">{a.summary}</p>
                       {a.quote && (
-                        <blockquote className="mt-5 rounded-2xl border-l-4 bg-bg/40 p-4" style={{ borderColor: PINK }}>
-                          <Quote className="mb-1 size-4 text-dim" />
-                          <p className="italic">« {a.quote.text} »</p>
-                          <footer className="mt-1 text-xs text-dim">— {a.quote.who}</footer>
+                        <blockquote className="cge-paper mt-5 p-5">
+                          <Quote className="mb-1 size-4 opacity-50" />
+                          <p className="text-lg italic">« {a.quote.text} »</p>
+                          <footer className="mt-1 text-sm opacity-70">— {a.quote.who}</footer>
                         </blockquote>
                       )}
                       <p className="hud-label mt-5 mb-2">Questions à se poser</p>
-                      <ul className="grid gap-1.5 text-sm">
+                      <ul className="grid gap-1.5">
                         {a.questions.map((q) => (
                           <li key={q} className="flex gap-2">
-                            <span style={{ color: PINK }}>?</span> {q}
+                            <span style={{ color: GOLD }}>?</span> {q}
                           </li>
                         ))}
                       </ul>
                       <p className="hud-label mt-5 mb-2">Notions clés</p>
                       <div className="flex flex-wrap gap-1.5">
                         {a.notions.map((n) => (
-                          <span key={n} className="rounded-full border border-line px-2.5 py-0.5 text-xs text-muted">
+                          <span key={n} className="rounded-full border border-line px-3 py-0.5 text-sm text-muted">
                             {n}
                           </span>
                         ))}
@@ -164,10 +301,10 @@ function ThemeTab() {
                       <ul className="grid gap-2">
                         {a.refs.map((r) => (
                           <li key={r.work} className="rounded-2xl border border-line bg-bg/40 p-3">
-                            <p className="text-sm font-semibold">
-                              {r.work} <span className="font-normal text-dim">— {r.author}, {r.year}</span>
+                            <p className="font-semibold">
+                              {r.work} <span className="font-normal text-dim italic">— {r.author}, {r.year}</span>
                             </p>
-                            <p className="mt-0.5 text-sm text-muted">{r.why}</p>
+                            <p className="mt-0.5 text-muted">{r.why}</p>
                           </li>
                         ))}
                       </ul>
@@ -194,9 +331,9 @@ function VocabTab() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted">Clique sur une carte pour voir la définition. Marque les mots que tu connais.</p>
-        <label className="flex items-center gap-2 text-sm text-muted">
-          <input type="checkbox" checked={hideKnown} onChange={(e) => setHideKnown(e.target.checked)} className="accent-pink-400" /> Masquer les mots maîtrisés
+        <p className="text-lg text-muted">Clique sur une carte pour voir la définition. Marque les mots que tu connais.</p>
+        <label className="flex items-center gap-2 text-muted">
+          <input type="checkbox" checked={hideKnown} onChange={(e) => setHideKnown(e.target.checked)} className="accent-amber-500" /> Masquer les mots maîtrisés
         </label>
       </div>
       <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -204,7 +341,7 @@ function VocabTab() {
           const k = `cge:${c.term}`
           const f = !!flipped[c.term]
           return (
-            <div key={c.term} className="relative h-48 [perspective:1000px]">
+            <div key={c.term} className="relative h-52 [perspective:1000px]">
               <motion.button
                 onClick={() => setFlipped((s) => ({ ...s, [c.term]: !f }))}
                 animate={{ rotateY: f ? 180 : 0 }}
@@ -212,20 +349,18 @@ function VocabTab() {
                 className="relative size-full text-left [transform-style:preserve-3d]"
                 aria-label={`${c.term} — ${f ? 'masquer' : 'voir'} la définition`}
               >
-                <span className={cn('glass absolute inset-0 flex flex-col justify-between rounded-3xl p-5 [backface-visibility:hidden]', known[k] && 'border-success/40')}>
-                  <span className="font-mono text-[0.68rem] tracking-wider text-dim uppercase">Notion</span>
-                  <span className="font-display text-2xl font-semibold tracking-tight">{c.term}</span>
-                  <span className="text-xs text-dim">Retourner ↻</span>
+                <span className={cn('glass absolute inset-0 flex flex-col justify-between rounded-3xl p-5 [backface-visibility:hidden]', known[k] && 'border-success/50')}>
+                  <span className="text-sm text-dim italic">Notion</span>
+                  <span className="font-display text-3xl font-semibold">{c.term}</span>
+                  <span className="text-sm text-dim">Retourner ↻</span>
                 </span>
-                <span className="absolute inset-0 flex flex-col overflow-y-auto rounded-3xl border p-5 [backface-visibility:hidden] [transform:rotateY(180deg)]" style={{ borderColor: `${PINK}66`, background: 'var(--surface)' }}>
-                  <span className="font-semibold" style={{ color: PINK }}>
-                    {c.term}
-                  </span>
-                  <span className="mt-1 text-sm leading-relaxed">{c.def}</span>
-                  {c.example && <span className="mt-2 text-xs text-muted italic">{c.example}</span>}
+                <span className="cge-paper absolute inset-0 flex flex-col overflow-y-auto p-5 [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                  <span className="cge-paper-label text-lg">{c.term}</span>
+                  <span className="mt-1 leading-relaxed">{c.def}</span>
+                  {c.example && <span className="mt-2 text-sm italic opacity-75">{c.example}</span>}
                 </span>
               </motion.button>
-              <button onClick={() => toggle(k)} className={cn('absolute right-3 bottom-3 z-10 rounded-full border px-2.5 py-1 text-xs', known[k] ? 'border-success/50 bg-success/15 text-success' : 'border-line bg-bg/70 text-muted hover:text-text')}>
+              <button onClick={() => toggle(k)} className={cn('absolute right-3 bottom-3 z-10 rounded-full border px-3 py-1 text-sm', known[k] ? 'border-success/60 bg-success/20 text-success' : 'border-line bg-bg/80 text-muted hover:text-text')}>
                 {known[k] ? '✓ Je sais' : 'Je sais'}
               </button>
             </div>
@@ -240,37 +375,37 @@ function VocabTab() {
 
 function ExamTab() {
   const total = EXAM.timing.reduce((s, t) => s + t.min, 0)
-  const cols = ['#f472b6', '#fb7185', '#a78bfa', '#818cf8', '#94a3b8']
+  const cols = ['#d9a945', '#c0703e', '#9a3b34', '#7d8a5a', '#8a7a62']
   return (
     <div className="grid gap-6">
       <div className="glass rounded-3xl p-6">
         <p className="hud-label">Format depuis la session 2025</p>
-        <p className="mt-2 font-display text-3xl font-semibold">{EXAM.duration} · 20 points</p>
-        <p className="mt-2 text-muted">{EXAM.corpus}</p>
+        <p className="mt-2 font-display text-4xl font-semibold">{EXAM.duration} · 20 points</p>
+        <p className="mt-2 text-lg text-muted">{EXAM.corpus}</p>
       </div>
       <div className="grid gap-4 md:grid-cols-2">
         {EXAM.parts.map((p, i) => (
           <div key={p.title} className="glass rounded-3xl p-6">
             <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-display text-xl font-semibold">{p.title}</h3>
-              <span className="shrink-0 rounded-full px-2.5 py-0.5 font-mono text-xs font-bold text-black" style={{ background: PINK }}>
-                {p.points}
-              </span>
+              <h3 className="text-2xl font-semibold">{p.title}</h3>
+              <span className="cge-seal shrink-0 px-3 py-1 text-sm">{p.points}</span>
             </div>
             <p className="mt-2 text-muted">{p.what}</p>
-            <ol className="mt-4 grid gap-2">
+            <ol className="mt-4 grid gap-2.5">
               {p.method.map((m, j) => (
-                <li key={m} className="flex gap-3 text-sm">
-                  <span className="grid size-6 shrink-0 place-items-center rounded-full border border-line font-mono text-xs">{j + 1}</span>
+                <li key={m} className="flex gap-3">
+                  <span className="grid size-7 shrink-0 place-items-center rounded-full border border-line text-sm" style={{ color: GOLD }}>
+                    {j + 1}
+                  </span>
                   <span>{m}</span>
                 </li>
               ))}
             </ol>
             {i === 1 && (
-              <div className="mt-5 rounded-2xl border border-line bg-bg/40 p-4 text-sm">
-                <p className="font-semibold">Le paragraphe A-E-I</p>
-                <p className="mt-1 text-muted">
-                  <b className="text-text">A</b>rgument : l’idée. <b className="text-text">E</b>xplication : pourquoi c’est vrai. <b className="text-text">I</b>llustration : un exemple précis (œuvre, auteur, date, document du corpus).
+              <div className="cge-paper mt-5 p-4">
+                <p className="cge-paper-label">Le paragraphe A-E-I</p>
+                <p className="mt-1">
+                  <b>A</b>rgument : l’idée. <b>E</b>xplication : pourquoi c’est vrai. <b>I</b>llustration : un exemple précis (œuvre, auteur, date, document du corpus).
                 </p>
               </div>
             )}
@@ -279,21 +414,21 @@ function ExamTab() {
       </div>
       <div className="glass rounded-3xl p-6">
         <p className="hud-label mb-3">Gérer ses 3 heures</p>
-        <div className="flex h-10 overflow-hidden rounded-xl">
+        <div className="flex h-11 overflow-hidden rounded-xl">
           {EXAM.timing.map((t, i) => (
-            <div key={t.step} title={`${t.step} — ${t.min} min`} className="grid place-items-center font-mono text-xs font-bold text-black" style={{ width: `${(t.min / total) * 100}%`, background: cols[i] }}>
+            <div key={t.step} title={`${t.step} — ${t.min} min`} className="grid place-items-center text-sm font-bold text-[#1b1108]" style={{ width: `${(t.min / total) * 100}%`, background: cols[i] }}>
               {t.min}′
             </div>
           ))}
         </div>
-        <ul className="mt-4 grid gap-1.5 text-sm sm:grid-cols-2">
+        <ul className="mt-4 grid gap-1.5 sm:grid-cols-2">
           {EXAM.timing.map((t, i) => (
             <li key={t.step} className="flex items-center gap-2">
               <span className="size-3 rounded-sm" style={{ background: cols[i] }} /> {t.step} — <b>{t.min} min</b>
             </li>
           ))}
         </ul>
-        <p className="mt-3 text-xs text-dim">Proposition de répartition : adapte-la à ton rythme lors des entraînements.</p>
+        <p className="mt-3 text-sm text-dim">Proposition de répartition : adapte-la à ton rythme lors des entraînements.</p>
       </div>
     </div>
   )
@@ -312,6 +447,7 @@ function shuffle<T>(a: T[]) {
 
 function QuizTab() {
   const [seed, setSeed] = useState(0)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   const deck = useMemo(() => shuffle(TRUE_FALSE), [seed])
   const [i, setI] = useState(0)
   const [answer, setAnswer] = useState<boolean | null>(null)
@@ -343,11 +479,11 @@ function QuizTab() {
     return (
       <div className="glass mx-auto max-w-xl rounded-3xl p-8 text-center">
         <p className="hud-label">Résultat</p>
-        <p className="mt-3 font-display text-6xl font-semibold" style={{ color: pct >= 70 ? '#34d399' : PINK }}>
+        <p className="mt-3 font-display text-7xl font-semibold" style={{ color: pct >= 70 ? 'var(--success)' : GOLD }}>
           {score}/{deck.length}
         </p>
-        <p className="mt-3 text-muted">{pct >= 85 ? 'Excellent ! Tu distingues très bien le vrai du faux.' : pct >= 60 ? 'Bien ! Relis les axes où tu as hésité.' : 'Relis les axes du thème, puis retente ta chance.'}</p>
-        <button onClick={restart} className="mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold text-black" style={{ background: PINK }}>
+        <p className="mt-3 text-lg text-muted">{pct >= 85 ? 'Excellent ! Tu distingues très bien le vrai du faux.' : pct >= 60 ? 'Bien ! Relis les axes où tu as hésité.' : 'Relis les étapes « Commencer ici » et les axes du thème, puis retente ta chance.'}</p>
+        <button onClick={restart} className="btn-primary mt-6 inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-semibold">
           <RotateCcw className="size-4" /> Recommencer
         </button>
       </div>
@@ -357,18 +493,19 @@ function QuizTab() {
   const correct = answer !== null && answer === q.a
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="flex items-center justify-between text-sm text-dim">
-        <span className="font-mono">
+      <div className="flex items-center justify-between text-dim">
+        <span>
           {i + 1} / {deck.length}
         </span>
         <span>Score : {score}</span>
       </div>
       <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-        <div className="h-full rounded-full transition-all" style={{ width: `${(i / deck.length) * 100}%`, background: PINK }} />
+        <div className="h-full rounded-full bg-cyan transition-all" style={{ width: `${(i / deck.length) * 100}%` }} />
       </div>
       <AnimatePresence mode="wait">
-        <motion.div key={i} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.2 }} className="glass mt-5 rounded-3xl p-6 sm:p-8">
-          <p className="font-display text-2xl leading-snug font-semibold">{q.s}</p>
+        <motion.div key={i} initial={{ opacity: 0, x: 30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.2 }} className="cge-paper mt-5 p-6 sm:p-8">
+          <p className="cge-paper-label">Vrai ou faux ?</p>
+          <p className="mt-2 font-display text-3xl leading-snug font-semibold">{q.s}</p>
           <div className="mt-6 grid grid-cols-2 gap-3">
             {([true, false] as const).map((v) => {
               const chosen = answer === v
@@ -379,11 +516,11 @@ function QuizTab() {
                   onClick={() => pick(v)}
                   disabled={answer !== null}
                   className={cn(
-                    'rounded-2xl border-2 py-4 font-display text-xl font-bold transition-all',
-                    answer === null && (v ? 'border-emerald-400/40 text-emerald-300 hover:bg-emerald-400/10' : 'border-rose-500/40 text-rose-300 hover:bg-rose-500/10'),
-                    isRight && 'border-emerald-400 bg-emerald-400/20 text-emerald-200',
-                    chosen && !isRight && 'border-rose-500 bg-rose-500/20 text-rose-200',
-                    answer !== null && !chosen && !isRight && 'border-line text-dim opacity-50',
+                    'rounded-xl border-2 py-4 font-display text-2xl font-bold tracking-wider transition-all',
+                    answer === null && (v ? 'border-[#4d6b2a] text-[#3d5a1e] hover:bg-[#4d6b2a]/15' : 'border-[#8a2a24] text-[#7a2420] hover:bg-[#8a2a24]/12'),
+                    isRight && 'border-[#4d6b2a] bg-[#4d6b2a] text-[#f4ead0]',
+                    chosen && !isRight && 'border-[#8a2a24] bg-[#8a2a24] text-[#f4ead0]',
+                    answer !== null && !chosen && !isRight && 'border-[#2b1c10]/20 text-[#2b1c10]/40',
                   )}
                 >
                   {v ? 'VRAI' : 'FAUX'}
@@ -392,12 +529,12 @@ function QuizTab() {
             })}
           </div>
           {answer !== null && (
-            <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className={cn('mt-5 rounded-2xl border p-4', correct ? 'border-success/40 bg-success/10' : 'border-danger/40 bg-danger/10')}>
-              <p className={cn('flex items-center gap-2 font-semibold', correct ? 'text-success' : 'text-danger')}>
-                {correct ? <Check className="size-4" /> : <X className="size-4" />} {correct ? 'Bonne réponse' : `Raté : c’était ${q.a ? 'VRAI' : 'FAUX'}`}
+            <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="mt-5 border-t border-[#2b1c10]/20 pt-4">
+              <p className={cn('flex items-center gap-2 text-lg font-semibold', correct ? 'text-[#3d5a1e]' : 'text-[#7a2420]')}>
+                {correct ? <Check className="size-5" /> : <X className="size-5" />} {correct ? 'Bonne réponse' : `Raté : c’était ${q.a ? 'VRAI' : 'FAUX'}`}
               </p>
-              <p className="mt-1 text-sm">{q.why}</p>
-              <button onClick={next} className="mt-4 rounded-full px-4 py-2 text-sm font-semibold text-black" style={{ background: PINK }}>
+              <p className="mt-1 text-lg">{q.why}</p>
+              <button onClick={next} className="btn-primary mt-4 rounded-full px-5 py-2 font-semibold">
                 {i + 1 < deck.length ? 'Question suivante →' : 'Voir mon score'}
               </button>
             </motion.div>
@@ -418,49 +555,50 @@ function EssayTab() {
   return (
     <div className="grid gap-6 lg:grid-cols-[18rem_1fr]">
       <div className="grid h-fit gap-2">
-        <p className="text-sm text-muted">Choisis un sujet d’entraînement :</p>
+        <p className="text-muted">Choisis un sujet d’entraînement :</p>
         {ESSAYS.map((x, i) => (
-          <button key={x.subject} onClick={() => setSel(i)} className={cn('rounded-2xl border p-3 text-left text-sm transition-colors', sel === i ? 'bg-bg/60 font-semibold' : 'border-line text-muted hover:text-text')} style={sel === i ? { borderColor: PINK } : undefined}>
+          <button key={x.subject} onClick={() => setSel(i)} className={cn('rounded-2xl border p-3 text-left transition-colors', sel === i ? 'border-cyan bg-cyan-soft font-semibold' : 'border-line text-muted hover:text-text')}>
             {x.subject}
           </button>
         ))}
       </div>
       <div className="glass rounded-3xl p-6 sm:p-8">
-        <p className="hud-label" style={{ color: PINK }}>
-          Sujet d’essai
+        <p className="hud-label">Sujet d’essai</p>
+        <h3 className="mt-2 text-4xl leading-tight font-semibold">{e.subject}</h3>
+        <p className="mt-3 text-muted">
+          Avant de commencer, relis les étapes 6, 7 et 8 de « Commencer ici » : comprendre le sujet, faire un plan, écrire un paragraphe.
         </p>
-        <h3 className="mt-2 font-display text-3xl leading-tight font-semibold tracking-tight">{e.subject}</h3>
         <ol className="mt-6 grid gap-4">
           <li>
-            <p className="flex items-center gap-2 font-semibold">
-              <PenLine className="size-4" style={{ color: PINK }} /> 1. Ta problématique et ton plan (au brouillon)
+            <p className="flex items-center gap-2 text-lg font-semibold">
+              <PenLine className="size-4" style={{ color: GOLD }} /> 1. Ta problématique et ton plan (au brouillon)
             </p>
             <textarea
               value={draft[sel] ?? ''}
               onChange={(ev) => setDraft((d) => ({ ...d, [sel]: ev.target.value }))}
-              placeholder={'Problématique : …\nI. …\nII. …\nIII. …'}
+              placeholder={'Problématique : …\nI. OUI : …\nII. MAIS : …\nIII. EN FAIT : …'}
               rows={6}
-              className="mt-2 w-full rounded-2xl border border-line bg-bg/50 p-4 font-mono text-sm outline-none focus:border-pink-400/60"
+              className="cge-paper mt-2 w-full p-4 text-lg outline-none placeholder:text-[#2b1c10]/40 focus:ring-2 focus:ring-amber-400/50"
             />
           </li>
           <li>
-            <button onClick={() => setShown((s) => ({ ...s, [sel]: !s[sel] }))} className="flex items-center gap-2 rounded-full border border-line px-4 py-2 text-sm hover:border-pink-400/60">
-              <Lightbulb className="size-4" style={{ color: PINK }} /> 2. {shown[sel] ? 'Masquer' : 'Comparer avec'} une proposition de plan
+            <button onClick={() => setShown((s) => ({ ...s, [sel]: !s[sel] }))} className="flex items-center gap-2 rounded-full border border-line px-4 py-2 hover:border-cyan">
+              <Lightbulb className="size-4" style={{ color: GOLD }} /> 2. {shown[sel] ? 'Masquer' : 'Comparer avec'} une proposition de plan
             </button>
             <AnimatePresence>
               {shown[sel] && (
                 <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
                   <div className="mt-4 rounded-2xl border border-line bg-bg/40 p-5">
-                    <p className="text-sm">
+                    <p>
                       <b>Problématique :</b> {e.problem}
                     </p>
                     <div className="mt-4 grid gap-4">
                       {e.plan.map((p) => (
                         <div key={p.part}>
-                          <p className="font-semibold" style={{ color: PINK }}>
+                          <p className="text-lg font-semibold" style={{ color: GOLD }}>
                             {p.part}
                           </p>
-                          <ul className="mt-1 grid gap-1 text-sm text-muted">
+                          <ul className="mt-1 grid gap-1 text-muted">
                             {p.points.map((pt) => (
                               <li key={pt}>• {pt}</li>
                             ))}
@@ -468,7 +606,7 @@ function EssayTab() {
                         </div>
                       ))}
                     </div>
-                    <p className="mt-4 text-xs text-dim">Références utiles : {e.refs.join(' · ')}. Ce n’est qu’une proposition : d’autres plans sont possibles.</p>
+                    <p className="mt-4 text-sm text-dim">Références utiles : {e.refs.join(' · ')}. Ce n’est qu’une proposition : d’autres plans sont possibles.</p>
                   </div>
                 </motion.div>
               )}
